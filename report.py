@@ -37,9 +37,10 @@ def generate(t, products, access_code=None):
     key = os.getenv('DEEPSEEK_API_KEY', '').strip()
     summary = {'总指标': t, '商品数量': len(products), '商品样本说明': '按销售额排序，最多传前30个商品', '商品': json.loads(products.sort_values('销售额', ascending=False).head(30).fillna('无数据').to_json(orient='records', force_ascii=False))}
     try:
-        response = requests.post('https://api.deepseek.com/chat/completions', headers={'Authorization': 'Bearer '+key}, json={'model':'deepseek-chat','temperature':0.1,'max_tokens':1500,'messages':[{'role':'system','content':'你是电商分析助手。仅依据提供的数据分析，缺失数据明确说明；禁止编造数字和因果关系。按整体经营总结、商品异常诊断、经营风险、优化建议、优先级行动清单输出。建议标注为待验证假设。'}, {'role':'user','content':json.dumps(summary, ensure_ascii=False)}]}, timeout=45)
+        response = requests.post('https://api.deepseek.com/chat/completions', headers={'Authorization': 'Bearer '+key}, json={'model':'deepseek-chat','temperature':0.1,'max_tokens':2500,'messages':[{'role':'system','content':'你是电商分析助手。仅依据提供的数据分析，缺失数据明确说明；禁止编造数字和因果关系。按整体经营总结、商品异常诊断、经营风险、优化建议、优先级行动清单输出。建议标注为待验证假设。'}, {'role':'user','content':json.dumps(summary, ensure_ascii=False)}]}, timeout=90)
         response.raise_for_status()
-        result = response.json()['choices'][0]['message']['content']
+        choice = response.json()['choices'][0]
+        result = choice['message']['content']
         if not result: raise ValueError('返回内容为空')
         return result, 'DeepSeek AI 分析（请核对原始指标）'
     except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):

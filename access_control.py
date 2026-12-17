@@ -15,7 +15,7 @@ def authorize_and_reserve(access_code, db_path=None, now=None):
     """先检查配置，再验证访问码并原子预留调用次数；错误时默认拒绝。"""
     expected = os.environ.get('DIAGNOSTIC_ACCESS_CODE', '')
     key = os.environ.get('DEEPSEEK_API_KEY', '')
-    if not expected or not key or len(expected) < 12:
+    if not expected or not key or len(expected) != 4 or not expected.isascii() or not expected.isdigit():
         return False, 'AI 功能尚未安全配置，请使用规则报告。'
     now = time.time() if now is None else now
     try:

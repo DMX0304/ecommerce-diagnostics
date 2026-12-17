@@ -2,11 +2,17 @@ import logging
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 from core import clean, analyze, funnel, recommend
 from report import generate
 
 logging.basicConfig(level=logging.INFO)
 st.set_page_config(page_title='商品经营诊断助手', layout='wide')
+# Streamlit 惰性加载 secrets；读取一次后顶层键才会进入环境变量。
+try:
+    st.secrets.get('DEEPSEEK_API_KEY')
+except StreamlitSecretNotFoundError:
+    pass  # 未配置 secrets 时仍可使用规则报告
 st.title('商品经营诊断助手')
 st.caption('电商经营分析演示 · 发现问题、追踪漏斗、生成行动建议')
 with st.sidebar:

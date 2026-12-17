@@ -63,3 +63,23 @@ def analyze(df, exposure=1000, ctr=0.03, clicks=100, cvr=0.03, good_cvr=0.15, st
 def funnel(t):
     names=['曝光量','点击量','加购量','订单量']
     return [{'环节': n, '数量': t[n], '环节转化率': ratio(t[n],t[names[i-1]]) if i else None, '流失率': (1-ratio(t[n],t[names[i-1]])) if i and t[names[i-1]] else None} for i,n in enumerate(names)]
+
+def recommend(products):
+    """基于已触发规则列出待核查与扩量候选，不代表个性化推荐。"""
+    rows = []
+    for _, p in products.iterrows():
+        tags = p['诊断']
+        issues = []
+        if '低库存' in tags:
+            issues.append(f"库存 {p['库存']:.0f} 件，先核实补货")
+        if '高曝光低点击' in tags:
+            issues.append(f"曝光 {p['曝光量']:.0f}，点击率 {p['CTR']:.1%}，检查主图和标题")
+        if '高点击低转化' in tags:
+            issues.append(f"点击 {p['点击量']:.0f}，下单转化率 {p['CVR']:.1%}，检查详情页和价格")
+        if '销售表现异常' in tags:
+            issues.append(f"广告回报 {p['ROAS']:.2f}，复核广告和成本")
+        if issues:
+            rows.append({'类型':'优先排查', 'SKU':p['SKU'], '商品名称':p['商品名称'], '推荐理由':'；'.join(issues), '排序依据':float(p['销售额'])})
+        elif '高转化商品' in tags:
+            rows.append({'类型':'扩量候选', 'SKU':p['SKU'], '商品名称':p['商品名称'], '推荐理由':f"点击 {p['点击量']:.0f}，下单转化率 {p['CVR']:.1%}；可先验证库存与利润", '排序依据':float(p['销售额'])})
+    return pd.DataFrame(rows, columns=['类型','SKU','商品名称','推荐理由','排序依据']).sort_values('排序依据', ascending=False, ignore_index=True)

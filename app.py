@@ -85,9 +85,25 @@ with tabs[3]:
 with tabs[4]:
     st.subheader('生成经营诊断')
     st.caption('先由程序计算指标和识别异常，再整理为经营总结与行动清单。')
-    st.caption('AI 分析基于当前汇总数据；上传真实数据并配置 API Key 时，数据会发送给 DeepSeek。')
-    if st.button('一键生成分析报告', type='primary'):
+    if st.button('生成规则报告', type='primary'):
         with st.spinner('正在生成报告……'):
             result, mode = generate(totals, products)
         st.info(mode)
         st.markdown(result)
+    st.divider()
+    st.subheader('DeepSeek AI 分析（受限使用）')
+    st.caption('需输入授权访问码。调用时会将经营汇总指标和最多 30 个商品的名称、SKU 与指标发送至 DeepSeek；请勿上传无权分享的数据。AI 结果需要对照原始指标核验。')
+    with st.form('ai_report'):
+        code = st.text_input('AI 访问码', type='password', max_chars=128)
+        consent = st.checkbox('我了解所选数据将发送给 DeepSeek，并确认有权分享')
+        submitted = st.form_submit_button('生成 DeepSeek 报告')
+    if submitted:
+        if not consent:
+            st.warning('请先确认数据发送说明。')
+        elif not code:
+            st.warning('请输入 AI 访问码。')
+        else:
+            with st.spinner('正在生成报告……'):
+                result, mode = generate(totals, products, access_code=code)
+            st.info(mode)
+            st.markdown(result)

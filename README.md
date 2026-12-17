@@ -11,7 +11,9 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-默认打开模拟数据。可选配置 DeepSeek：在启动 Streamlit 的同一个 PowerShell 窗口执行 `$env:DEEPSEEK_API_KEY="你的密钥"`。不要提交密钥；`.env.example` 仅供参考，程序不会自动加载它。配置密钥后生成报告会将汇总指标及商品数据发送至 DeepSeek，请勿上传未获授权的真实数据。
+默认打开模拟数据。规则报告无需密钥。DeepSeek 报告需要在部署环境中设置 `DEEPSEEK_API_KEY` 和至少 12 字符的 `DIAGNOSTIC_ACCESS_CODE`，缺一或访问码过短时会拒绝调用。访问码由管理员自行设置，不能使用 API Key 作为访问码。不要把密钥、访问码或 Streamlit secrets 文件提交到 GitHub；`.env.example` 仅供参考，程序不会自动加载它。DeepSeek 报告只在用户输入访问码并确认发送数据后执行。发送内容包括汇总指标以及按销售额排序的最多 30 个商品名称、SKU、指标；请勿上传未获授权的数据。
+
+服务端使用 SQLite 记录单实例访问尝试与调用次数：15 分钟内最多 10 次错误尝试、滚动 24 小时最多 20 次 AI 请求，请求失败也计入额度。数据存放在应用运行环境的临时目录，重启、重新部署或多实例环境可能重置或绕过这个限制；它不是严格的费用上限，也不是完整账号系统。请同时在服务商侧设置可用的预算或余额限制并定期检查账单，不要将访问码公开分享。
 
 运行测试：`python -m pytest -q`；也可使用 `python -m unittest discover -s tests -v`。
 

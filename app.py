@@ -68,6 +68,13 @@ with tabs[0]:
 with tabs[1]:
     st.subheader('商品诊断明细')
     st.caption('根据左侧阈值自动识别商品，以下百分比为小数形式：0.03 代表 3%。')
+    st.caption('手机查看：选择商品即可查看摘要；如果下方表格加载缓慢，仍可使用此处。')
+    product_ids = products['SKU'].astype(str).tolist()
+    chosen = st.selectbox('选择商品', product_ids, format_func=lambda sku: f"{sku} | {products.loc[products['SKU'].astype(str) == sku, '商品名称'].iloc[0]}")
+    item = products.loc[products['SKU'].astype(str) == chosen].iloc[0]
+    st.write(f"**诊断：** {item['诊断']}")
+    st.write(f"曝光：{item['曝光量']:,.0f} | 点击：{item['点击量']:,.0f} | 订单：{item['订单量']:,.0f} | 库存：{item['库存']:,.0f}")
+    st.write(f"CTR：{fmt(item['CTR'], True)} | CVR：{fmt(item['CVR'], True)} | ROAS：{fmt(item['ROAS'])}")
     st.dataframe(products, use_container_width=True, hide_index=True)
     st.caption('低 ROAS 仅代表广告回报低于阈值，不代表亏损。')
 with tabs[2]:
